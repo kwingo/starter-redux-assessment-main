@@ -4,23 +4,18 @@ import {
   fetchSuggestion,
   selectError,
   selectLoading,
-  // Task 18: Import the `selectSuggestion()` selector from the suggestion slice
+  selectSuggestion,
 } from './suggestion.slice';
 import './suggestion.css';
 
 export default function Suggestion() {
-  // Task 19: Call useSelector() with the selectSuggestion() selector
-  // The component needs to access the `imageUrl` and `caption` properties of the suggestion object.
+  const suggestion = useSelector(selectSuggestion);
   const loading = useSelector(selectLoading);
   const error = useSelector(selectError);
   const dispatch = useDispatch();
 
   useEffect(() => {
-    async function loadSuggestion() {
-      const action = await fetchSuggestion();
-      dispatch(action);
-    }
-    loadSuggestion();
+    dispatch(fetchSuggestion());
   }, [dispatch]);
 
   let render;
@@ -29,12 +24,11 @@ export default function Suggestion() {
   } else if (error) {
     render = <h3>Sorry, we're having trouble loading the suggestion.</h3>;
   } else {
-    // Task 21: Enable the two JSX lines below needed to display the suggestion on the page
-    const { imageUrl, caption } = useSelector(selectSuggestion);
+    const { imageUrl, caption } = suggestion;
     render = (
       <>
         <img alt={caption} src={imageUrl} />
-        <p>{imageUrl}</p>
+        <p>{caption}</p>
       </>
     );
   }

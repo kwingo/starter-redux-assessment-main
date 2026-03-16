@@ -1,27 +1,39 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { selectSearchTerm, setSearchTerm } from '../search.slice';
-import './search-bar.css';
+import { useDispatch, useSelector } from "react-redux";
+import {
+  selectFilteredPhotos,
+  toggleFavorite,
+  editPhotoCaption,
+} from "../../photos/photos.slice";
 
-export default function SearchBar() {
-  const searchTerm = useSelector(selectSearchTerm);
-  // Task 10: Store a reference to the Redux store's dispatch method in a variable called `dispatch`
+export default function PhotosList() {
   const dispatch = useDispatch();
-
-  function handleChange({ target: { value } }) {
-    dispatch(setSearchTerm(value)); // Task 11: Dispatch the `setSearchTerm()` action creator, passing in the value of the search input
-  }
+  const photos = useSelector(selectFilteredPhotos);
 
   return (
-    <form className="search-bar">
-      <label htmlFor="search">Search by caption: </label>
-      <input
-        id="search"
-        name="search"
-        onChange={handleChange}
-        placeholder="e.g., terrier"
-        type="search"
-        value={searchTerm}
-      />
-    </form>
+    <div>
+      {photos.map((photo) => (
+        <div key={photo.id}>
+          <img src={photo.url} alt={photo.caption} />
+          <p>{photo.caption}</p>
+
+          <button onClick={() => dispatch(toggleFavorite(photo.id))}>
+            {photo.isFavorite ? "Unfavorite" : "Favorite"}
+          </button>
+
+          <button
+            onClick={() =>
+              dispatch(
+                editPhotoCaption({
+                  id: photo.id,
+                  caption: "Updated caption",
+                })
+              )
+            }
+          >
+            Edit Caption
+          </button>
+        </div>
+      ))}
+    </div>
   );
 }
